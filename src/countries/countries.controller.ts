@@ -66,42 +66,20 @@ export class CountriesController {
     }
   }
 
-  @Get()
+  @Get('status')
+  @ApiTags('status')
   @ApiOperation({
-    summary: 'Get all countries',
+    summary: 'Get API status',
     description:
-      'Returns all countries from the database with optional filtering by region or currency code, and sorting by GDP',
-  })
-  @ApiQuery({
-    name: 'region',
-    required: false,
-    description: 'Filter countries by region (e.g., Africa, Europe, Asia)',
-    example: 'Africa',
-  })
-  @ApiQuery({
-    name: 'currency',
-    required: false,
-    description: 'Filter countries by currency code (e.g., NGN, USD, GBP)',
-    example: 'NGN',
-  })
-  @ApiQuery({
-    name: 'sort',
-    required: false,
-    description: 'Sort countries by estimated GDP (gdp_desc for descending, gdp_asc for ascending)',
-    enum: ['gdp_desc', 'gdp_asc'],
-    example: 'gdp_desc',
+      'Returns the total number of countries in the database and the timestamp of the last data refresh',
   })
   @ApiResponse({
     status: 200,
-    description: 'List of countries matching the filter criteria',
-    type: [CountryResponseDto],
+    description: 'API status information',
+    type: StatusResponseDto,
   })
-  async findAll(
-    @Query('region') region?: string,
-    @Query('currency') currency?: string,
-    @Query('sort') sort?: string,
-  ): Promise<CountryResponseDto[]> {
-    return this.countriesService.findAll(region, currency, sort);
+  async getStatus(): Promise<StatusResponseDto> {
+    return this.countriesService.getStatus();
   }
 
   @Get('image')
@@ -139,22 +117,6 @@ export class CountriesController {
     return res.sendFile(imagePath);
   }
 
-  @Get('status')
-  @ApiTags('status')
-  @ApiOperation({
-    summary: 'Get API status',
-    description:
-      'Returns the total number of countries in the database and the timestamp of the last data refresh',
-  })
-  @ApiResponse({
-    status: 200,
-    description: 'API status information',
-    type: StatusResponseDto,
-  })
-  async getStatus(): Promise<StatusResponseDto> {
-    return this.countriesService.getStatus();
-  }
-
   @Get(':name')
   @ApiOperation({
     summary: 'Get country by name',
@@ -184,6 +146,44 @@ export class CountriesController {
       throw new NotFoundException({ error: 'Country not found' });
     }
     return country;
+  }
+
+  @Get()
+  @ApiOperation({
+    summary: 'Get all countries',
+    description:
+      'Returns all countries from the database with optional filtering by region or currency code, and sorting by GDP',
+  })
+  @ApiQuery({
+    name: 'region',
+    required: false,
+    description: 'Filter countries by region (e.g., Africa, Europe, Asia)',
+    example: 'Africa',
+  })
+  @ApiQuery({
+    name: 'currency',
+    required: false,
+    description: 'Filter countries by currency code (e.g., NGN, USD, GBP)',
+    example: 'NGN',
+  })
+  @ApiQuery({
+    name: 'sort',
+    required: false,
+    description: 'Sort countries by estimated GDP (gdp_desc for descending, gdp_asc for ascending)',
+    enum: ['gdp_desc', 'gdp_asc'],
+    example: 'gdp_desc',
+  })
+  @ApiResponse({
+    status: 200,
+    description: 'List of countries matching the filter criteria',
+    type: [CountryResponseDto],
+  })
+  async findAll(
+    @Query('region') region?: string,
+    @Query('currency') currency?: string,
+    @Query('sort') sort?: string,
+  ): Promise<CountryResponseDto[]> {
+    return this.countriesService.findAll(region, currency, sort);
   }
 
   @Delete(':name')

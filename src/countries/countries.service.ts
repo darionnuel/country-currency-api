@@ -109,10 +109,9 @@ export class CountriesService {
   async getStatus() {
     const [total, latest] = await Promise.all([
       this.countryRepository.count(),
-      this.countryRepository
-        .createQueryBuilder('country')
-        .orderBy('country.last_refreshed_at', 'DESC')
-        .getOne(),
+      this.countryRepository.findOne({
+        order: { last_refreshed_at: 'DESC' },
+      }),
     ]);
 
     return {
